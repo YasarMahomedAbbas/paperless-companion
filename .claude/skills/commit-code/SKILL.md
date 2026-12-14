@@ -43,10 +43,19 @@ Summary imperative, ≤72 characters, no full stop. The body explains the proble
 approach, and any trade-off a future reader would otherwise reverse-engineer. Footer: `Refs
 #<n>`, then the attribution lines the session's system prompt gives for commits.
 
-Write it to a file and commit from it (multi-line `-m` and heredocs break in fish):
+Commit with the message on stdin from a quoted heredoc — no temp file, nothing to `rm`
+afterwards. (The Bash tool runs a POSIX shell, so the heredoc works whatever the user's
+interactive shell is. Never write the message to `.git/COMMIT_MSG.txt`: in a worktree `.git`
+is a file, so that path fails with `ENOTDIR`.)
 
 ```bash
-git commit -F .git/COMMIT_MSG.txt && rm .git/COMMIT_MSG.txt
+git commit -F - <<'EOF'
+type(scope): summary line
+
+Body.
+
+Refs #<n>
+EOF
 ```
 
 ## 5. Push
